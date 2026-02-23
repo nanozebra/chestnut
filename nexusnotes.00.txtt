@@ -1,0 +1,107 @@
+text
+
+# Nexus Work OS
+
+> **A polymodal work operating system** — project management, AI assistant, document management, configuration vault, and team collaboration — unified across cloud, local, and hybrid deployments.
+
+---
+
+## 1. Overview
+
+Nexus Work OS is a full-stack professional environment platform designed for secure, cross-device project management. It operates across three deployment topologies without changing its API or user interface:
+
+| Mode | Description | Use Case |
+|------|-------------|----------|
+| **Cloud SaaS** | Fully managed, zero-ops | Teams wanting instant setup |
+| **Gateway** | Lightweight local proxy + VPN tunnel | Hybrid on-premise/cloud |
+| **Full Install** | Complete on-premise environment | Enterprise, air-gapped, full control |
+
+All modes share one core capability set: **offline-first operation with intelligent sync when connectivity is available**.
+
+---
+
+## 2. Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      NEXUS WORK OS                              │
+├──────────────────────────────────────────────────────────────── ┤
+│  Frontend (React + M3)                                          │
+│  ├─ AI Assistant Panel (streaming chat + voice dialog)          │
+│  ├─ Task Planner (Kanban / List / Sprint)                       │
+│  ├─ Calendar (Google / Outlook / Zoom / Meet integration)       │
+│  ├─ Document Editor (block-based, CRDT co-edit)                 │
+│  ├─ Config Vault UI (personal index map, device sync)           │
+│  └─ Storage Manager (multi-node, health monitoring)             │
+├──────────────────────────────────────────────────────────────── ┤
+│  Backend API Server (Express + WebSocket)                       │
+│  ├─ AI Service (Claude API + Whisper STT + TTS)                 │
+│  ├─ Auth Service (JWT + MFA + SSO: Google/GitHub/SAML)          │
+│  ├─ Task Service (Epic→Story→Task→Subtask, sprints, timers)     │
+│  ├─ Calendar Service (Google Cal / Outlook / Zoom / Meet)       │
+│  ├─ Integration Bus (Jira/Asana/Trello/Linear/GitHub/GitLab)    │
+│  ├─ Config Vault (AES-256-GCM, device distribution)            │
+│  ├─ Document Service (versioning, CRDT, export)                 │
+│  ├─ Notification Service (in-app/email/push/Slack/Teams)        │
+│  └─ Sync Engine (delta sync, vector clocks, conflict resolution)│
+├──────────────────────────────────────────────────────────────── ┤
+│  Data Layer                                                     │
+│  ├─ PostgreSQL 16 (primary datastore, full-text search)         │
+│  └─ Redis 7 (sessions, caches, sync queue, pub/sub)             │
+├──────────────────────────────────────────────────────────────── ┤
+│  Gateway Daemon (optional)                                      │
+│  ├─ WireGuard VPN tunnel to cloud resources                     │
+│  ├─ Local HTTP reverse proxy                                    │
+│  └─ Offline queue with auto-flush on reconnect                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. Directory Structure
+
+```
+nexus-os/
+├── backend/
+│   ├── src/
+│   │   ├── server.js              # Express app + WebSocket + service bootstrap
+│   │   ├── db/
+│   │   │   └── schema.sql         # PostgreSQL schema (25+ tables)
+│   │   ├── middleware/
+│   │   │   └── auth.js            # JWT, MFA, RBAC, session management
+│   │   ├── routes/
+│   │   │   ├── auth.js            # Registration, login, SSO, MFA
+│   │   │   ├── ai.js              # AI chat stream, voice STT/TTS, suggestions
+│   │   │   ├── tasks.js           # CRUD, sprints, time tracking, AI planning
+│   │   │   ├── calendar.js        # Google Cal, Outlook, Zoom, Meet, AI scheduling
+│   │   │   ├── integrations.js    # Jira, Asana, Trello, Linear, GitHub, GitLab
+│   │   │   ├── configs.js         # Config vault, encryption, device sync, wizard
+│   │   │   ├── combined.js        # Projects, documents, storage, sync, team
+│   │   │   └── notifications.js   # Multi-channel delivery + AI digest
+│   │   └── services/
+│   │       ├── ai.js              # AIService class (Claude API wrapper)
+│   │       ├── syncEngine.js      # Delta sync, vector clocks, CRDT conflict resolution
+│   │       ├── websocket.js       # WS manager: presence, rooms, doc ops
+│   │       └── notifications.js   # NotificationService class
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── services/
+│   │   │   └── api.js             # All API clients + NexusWebSocket class
+│   │   └── components/
+│   │       ├── ai/
+│   │       │   └── AIAssistantPanel.jsx  # Streaming chat, voice, TTS, suggestions
+│   │       └── tasks/
+│   │           └── TaskPlanner.jsx       # Kanban, List, Sprint + AI planning
+│   └── package.json
+├── gateway/
+│   ├── gateway.js                 # WireGuard daemon + proxy + offline queue
+│   └── package.json
+├── scripts/
+│   ├── setup-wizard.js            # Interactive full setup & deployment wizard
+│   ├── start-dev.sh               # Development start script
+│   ├── start-prod.sh              # Production start script
+│   └── start-gateway.sh           # Gateway mode start script
+└── docs/
+    ├── README.md                  # This file
+    ├── API.md                

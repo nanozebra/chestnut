@@ -1,0 +1,16 @@
+{
+  "name": "nexus-os-gateway",
+  "version": "1.0.0",
+  "description": "Nexus Work OS — Gateway Daemon (VPN/Tunnel/Proxy)",
+  "main": "gateway.js",
+  "scripts": {
+    "start": "node gateway.js",
+    "setup": "node gateway.js --setup"
+  },
+  "bin": {
+    "nexus-gateway": "./gateway.js"
+  },
+  "dependencies": {
+    "http-proxy": "^1.18.1"
+  }
+}
